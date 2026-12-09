@@ -574,6 +574,8 @@ function cHome(){
   ${weightPair('c')}
   <div style="height:186px;overflow:hidden" data-a="c:note:scan"><img class="crop" src="${im('cut_home_rest')}" alt="Snap your meal"></div>
   ${homeSession()}
+  <div style="padding:8px 16px 12px"><div style="font-size:24px">Diet today</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Tap a meal to see its foods. Tap the circle to tick it as eaten.</div></div>
+  ${cMealCards([])}
   </div>${cNav('home')}${cOver()}</div>`;
 }
 function cSettings(){
@@ -589,6 +591,14 @@ function cSettings(){
   ${L?`<div class="setl"><div class="red" data-a="c:sheet:leave">${ICON.s_out}Leave trainer</div></div>`:''}
   <div class="setl"><div data-a="c:note:legal">${ICON.s_doc}T &amp; C</div><div data-a="c:note:legal">${ICON.s_book}Health sources</div><div class="red" data-a="c:note:signout">${ICON.s_out}Logout</div></div>
   </div>${cOver()}</div>`;
+}
+function cMealCards(all){
+  return MEALS.map(([m,n,ic])=>{
+    const ids=S.plan[m].filter(id=>S.eaten.includes(eatKey(m,id))).concat(S.extra[m]?[ADD[m]]:[]);all.push(...ids);
+    const open=!!S.c.open[m];
+    const rows=open?S.plan[m].map(id=>foodRow(m,id,{mode:'c',eaten:S.eaten.includes(eatKey(m,id)),swiped:S.c.swipe===m+':'+id,swipeA:'c:swipe:'+m+':'+id,p:'c'})).join('')+(S.extra[m]?foodRow(m,ADD[m],{mode:'c',extra:true}):''):'';
+    return `<div class="mealb">${mealHead(ic,n,open,chips(sum(ids)),`<span class="addc" data-a="c:add:${m}">${ICON.plus}</span>`,'c:open:'+m)}${rows}</div>`;
+  }).join('');
 }
 function cNutrition(){
   const all=[];
@@ -781,7 +791,7 @@ const DAYEX=[
  [['0043','Barbell Full Squat','Quads','Barbell',50,8],['0046','Barbell Hack Squat','Quads','Barbell',40,10],['0585','Lever Leg Extension','Quads','Machine',30,12],['0085','Barbell Romanian Deadlift','Glutes','Barbell',40,10],['1004','Band Squat','Glutes','Resistance Band',0,15]],
  [['1435','Barbell Low Bar Squat','Glutes','Barbell',50,8],['0042','Barbell Front Squat','Glutes','Barbell',40,8],['0594','Lever Seated Calf Raise','Calves (Soleus)','Machine',30,15],['0013','Assisted Lying Leg Raise With Throw Down','Abs (Lower)','Assisted Pull Up Machine',0,12],['0274','Crunch Floor','Abs','Bodyweight',0,15]]
 ];
-const gif=id=>'ex/'+id+'.gif';
+const gif=id=>'ex/'+id+'.jpg';
 const EXI=id=>{for(const d of DAYEX)for(const e of d)if(e[0]===id)return e;return null};
 const exSub=e=>(e[2]+' · '+e[3]).toUpperCase();
 const EFF={easy:['Easy','#14AE5C'],moderate:['Medium','#E69D00'],hard:['Hard','#FA4300']};
