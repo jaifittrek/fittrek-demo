@@ -369,7 +369,10 @@ const ICON={
 };
 const FOOD={F017:['Puri','30g puri',101,'2P · 13C · 5F'],F039:['Uttapam (onion)','120g uttapam (onion)',210,'6P · 32C · 7F'],F295:['Bread (multigrain)','1 slice',80,'4P · 13C · 2F'],F003:['Roti (whole wheat)','1.3 roti',142,'5P · 30C · 2F'],F216:['Khandvi','20g khandvi',38,'1P · 5C · 2F'],F693:['Masala Chai','1 cup',90,'2P · 10C · 4F']};
 const SWAPTO=['F003','F216','F017','F039','F295'];
-const OTHER=[{n:'Lunch',ic:'noon',k:612,p:[13,104,18],c:3},{n:'Snack',ic:'cookie',k:258,p:[7,45,6],c:2},{n:'Dinner',ic:'moon',k:481,p:[11,67,20],c:3}];
+const OTHER=[{n:'Lunch',ic:'noon',k:612,p:[22,102,16],c:3,f:['F053','F029','L003']},{n:'Snack',ic:'cookie',k:258,p:[12,45,5],c:3,f:['F228','F227','L216']},{n:'Dinner',ic:'moon',k:452,p:[24,45,22],c:3,f:['F557','D003','GN01338']}];
+const MF={F053:['Dal tadka','1 cup',235,'12P · 30C · 8F','F053'],F029:['Jeera rice','1 cup',235,'5P · 42C · 6F','F029'],L003:['Roti (whole wheat)','1.3 roti',142,'5P · 30C · 2F','F003'],F228:['Makhana (roasted)','1 cup',110,'4P · 22C · 1F','F228'],F227:['Roasted chana','30 g',110,'7P · 18C · 2F','F227'],L216:['Khandvi','20g khandvi',38,'1P · 5C · 2F','F216'],F557:['Paneer Bhurji','1 bowl',280,'18P · 8C · 20F','F557'],D003:['Roti (whole wheat)','1 roti',142,'5P · 30C · 2F','F003'],GN01338:['Cucumber Salad','1 cup (159 g)',30,'1P · 7C · 0F','GN01338']};
+const OPENMEAL=new Set();
+function mealRows(m){return m.f.map(id=>{const f=MF[id];return `<div class="fr"><img class="thumb" src="food/${f[4]}.jpg" alt=""><div class="tx"><div class="fn">${f[0]}</div><div class="q"><span class="qq">${f[1]}</span><span class="calc">${f[2]} cal</span></div><div class="mac">${f[3]}</div></div></div>`}).join('')}
 const DAYS=['Chest, Triceps','Back, Biceps','Shoulders, Abs','Quads, Hamstrings','Glutes, Calves, Abs'];
 const CODE='FTVR7K21';
 const HOMEGIF=['0748','0352','0314'];
@@ -461,7 +464,7 @@ function cNutrition(){
    <div class="macros"><div><span class="ey">Protein</span>${a[1]} / 45g</div><div><span class="ey">Carbs</span>${a[2]} / 272g</div><div><span class="ey">Fat</span>${a[3]} / 56g</div></div></div>
   <div style="padding:10px 16px 12px"><div style="font-size:24px">Food log</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Tap a food to set its portion. Tap the circle to tick it as eaten.</div></div>
   <div class="mealb">${mealHead('sun','Breakfast',true,chips(a),`<span class="addc" data-a="c:chai">${ICON.plus}</span>`)}${rows}</div>
-  ${OTHER.map(m=>`<div class="mealb">${mealHead(m.ic,m.n,false,chips([0,0,0,0]),`<span class="addc">${ICON.plus}</span>`)}</div>`).join('')}
+  ${OTHER.map(m=>{const o=OPENMEAL.has('c'+m.n);return `<div class="mealb"><div data-meal="c${m.n}">${mealHead(m.ic,m.n,o,chips([0,0,0,0]),`<span class="addc">${ICON.plus}</span>`)}</div>${o?mealRows(m):''}</div>`}).join('')}
   </div>${cNav('nutrition')}${cOver()}</div>`;
 }
 function cWorkout(){
@@ -567,7 +570,7 @@ function tFood(){
   ${dayToggle()}
   ${dietBox()}
   <div class="mealb">${mealHead('sun','Breakfast',S.t.fOpen,chips(sum(plan)),bCount,'t:fopen')}${S.t.fOpen?rows:''}</div>
-  ${OTHER.map(m=>`<div class="mealb">${mealHead(m.ic,m.n,false,chips([m.k,...m.p]),`<span class="note">${y?m.c:0} of ${m.c}</span>`)}</div>`).join('')}
+  ${OTHER.map(m=>{const o=OPENMEAL.has('f'+m.n);return `<div class="mealb"><div data-meal="f${m.n}">${mealHead(m.ic,m.n,o,chips([m.k,...m.p]),`<span class="note">${y?m.c:0} of ${m.c}</span>`)}</div>${o?mealRows(m):''}</div>`}).join('')}
   </div>${tOver()}</div>`;
 }
 function editDesc(){return S.cEdit?`Breakfast: ${S.cEdit.name} removed, from now on. Today, ${S.cEdit.at}.`:''}
@@ -582,7 +585,7 @@ function tPlan(){
   <div class="dark"><div class="ey">Daily targets</div><div class="kcal">1719<small>kcal · 4 meals/day</small></div><div class="macros"><div><span class="ey">Protein</span>172g</div><div><span class="ey">Carbs</span>129g</div><div><span class="ey">Fat</span>57g</div></div></div>
   <div class="sech" id="diet"><h5>Diet</h5><span class="pillb">${ICON.pen}Edit plan</span></div>
   <div class="mealb">${mealHead('sun','Breakfast',S.t.pOpen,chips(sum(view)),'','t:popen')}${S.t.pOpen?rows:''}</div>
-  ${OTHER.map(m=>`<div class="mealb">${mealHead(m.ic,m.n,false,chips([m.k,...m.p]))}</div>`).join('')}
+  ${OTHER.map(m=>{const o=OPENMEAL.has('p'+m.n);return `<div class="mealb"><div data-meal="p${m.n}">${mealHead(m.ic,m.n,o,chips([m.k,...m.p]))}</div>${o?mealRows(m):''}</div>`}).join('')}
   <div class="sech"><h5>Workout</h5><span class="pillb">${ICON.pen}Edit plan</span></div>
   ${DAYS.map((_,i)=>dayCard(i)).join('')}
   </div>${pend?'<div class="barb"><button class="btn neon" data-a="t:send">Send updated plan to Arjun</button></div>':''}${tOver()}</div>`;
@@ -721,6 +724,7 @@ function act(a){
   paint('t');
 }
 function seenIfShown(){if(S.cEdit&&S.cEdit.unseen&&!S.draft)S.cEdit.unseen=false}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-meal]');if(!d)return;const k=d.dataset.meal;OPENMEAL.has(k)?OPENMEAL.delete(k):OPENMEAL.add(k);paint('c');paint('t')});
 document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(!d)return;const i=+d.dataset.day;OPENDAY.has(i)?OPENDAY.delete(i):OPENDAY.add(i);paint('c');paint('t')});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.closest('.vp')||el.closest('.gtext')){e.preventDefault();act(el.dataset.a)}});
 
