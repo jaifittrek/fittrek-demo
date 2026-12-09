@@ -372,6 +372,16 @@ const SWAPTO=['F003','F216','F017','F039','F295'];
 const OTHER=[{n:'Lunch',ic:'noon',k:612,p:[13,104,18],c:3},{n:'Snack',ic:'cookie',k:258,p:[7,45,6],c:2},{n:'Dinner',ic:'moon',k:481,p:[11,67,20],c:3}];
 const DAYS=['Chest, Triceps','Back, Biceps','Shoulders, Abs','Quads, Hamstrings','Glutes, Calves, Abs'];
 const CODE='FTVR7K21';
+const HOMEGIF=['0748','0352','0314'];
+const OPENDAY=new Set();
+const R3='3 SETS · 10 REPS',R4='4 SETS · 8 REPS',R2='3 SETS · 15 REPS';
+const EXS=[
+ [['0748','Smith Machine Bench Press',R4],['0352','Neutral Grip Dumbbell Press',R3],['0314','Incline Dumbbell Press',R3],['0308','Dumbbell Fly',R3],['0201','Cable Pushdown',R2]],
+ [['0027','Barbell Bent Over Row',R4],['0064','One Arm Barbell Row',R3],['0049','Incline Barbell Row',R3],['0031','Barbell Curl',R3],['0294','Dumbbell Biceps Curl',R2]],
+ [['0997','Band Shoulder Press',R3],['0334','Dumbbell Lateral Raise',R2],['0993','Band Reverse Fly',R2],['0274','Floor Crunch',R2],['0010','Hanging Knee Raise',R2]],
+ [['0043','Barbell Full Squat',R4],['0046','Barbell Hack Squat',R3],['0042','Barbell Front Squat',R3],['0085','Romanian Deadlift',R3],['0585','Leg Extension',R2]],
+ [['1435','Low Bar Squat',R4],['1004','Band Squat',R3],['0594','Seated Calf Raise',R2],['0013','Lying Leg Raise',R2],['0274','Floor Crunch',R2]]
+];
 const mac=id=>FOOD[id][3].match(/\d+/g).map(Number);
 const sum=ids=>ids.reduce((a,id)=>{const m=mac(id);return[a[0]+FOOD[id][2],a[1]+m[0],a[2]+m[1],a[3]+m[2]]},[0,0,0,0]);
 const fmt=n=>n.toLocaleString('en-IN');
@@ -397,7 +407,7 @@ function foodRow(id,o){
 }
 function chips(a){return `<div class="chips"><span class="chp">${a[0]} kcal</span><span class="chp">${a[1]} P</span><span class="chp">${a[2]} C</span><span class="chp">${a[3]} F</span></div>`}
 function mealHead(ic,name,open,ch,right,act){return `<div class="mh"${act?` data-a="${act}"`:''}>${ICON[ic]}<div style="flex:1;min-width:0"><div class="row" style="gap:6px"><span class="t">${name}</span>${open?ICON.up:ICON.chev}</div>${ch}</div>${right||''}</div>`}
-function dayCard(i){return `<div class="dayc"><div class="dayh"><img class="mus" src="${im(i===0?'arm_on':'arm')}" alt=""><div style="flex:1;min-width:0"><div class="n">Day ${i+1} · ${DAYS[i]}</div><div class="c">5 EXERCISES</div></div>${ICON.chev}</div></div>`}
+function dayCard(i){const o=OPENDAY.has(i);return `<div class="dayc"><div class="dayh" data-day="${i}" style="cursor:pointer"><img class="mus" src="${im(i===0?'arm_on':'arm')}" alt=""><div style="flex:1;min-width:0"><div class="n">Day ${i+1} · ${DAYS[i]}</div><div class="c">5 EXERCISES</div></div>${o?ICON.up:ICON.chev}</div>${o?EXS[i].map(([g,n,r])=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0 0"><img src="ex/${g}.gif" alt="" style="width:56px;height:56px;border-radius:14px;background:#fff;object-fit:cover;flex:none"><div style="flex:1;min-width:0"><div style="font-size:14.5px">${n}</div><div style="font-family:'Roboto Mono',monospace;font-size:11px;color:#6B6B6B;margin-top:3px">${r}</div></div></div>`).join(''):''}</div>`}
 function weightPair(p){
   const wk=(78.7-S.weight);const togo=(S.weight-72);
   return `<div class="wpair"><div class="wc k" data-a="${p}:w"><span class="plus">${ICON.plusk}</span><span class="ey">Current weight</span><div class="v">${S.weight.toFixed(1)}<small>kg</small></div><span class="m">${Math.abs(wk).toFixed(1)} kg this week</span></div><div class="wc g"><span class="ey">Target weight</span><div class="v">72.0<small>kg</small></div><span class="m">${togo.toFixed(1)} kg to go</span></div></div>`;
@@ -421,7 +431,7 @@ function cHome(){
   <div class="ghd"><div style="flex:1;min-width:0"><div class="ey">Good morning · Wed 9 Dec</div><div class="gname">Arjun</div></div>${L||S.trial?'':'<span class="prem">Premium</span>'}<span class="avt" data-a="c:scr:settings">A</span></div>
   ${S.join==='pending'?`<div class="pend" data-a="c:sheet:pop"><span class="dot"></span><div style="flex:1;min-width:0"><div class="t1">Join request pending</div><div class="t2">Waiting for Vikram Rao</div></div>${ICON.right}</div>`:''}
   ${weightPair('c')}
-  <img class="crop" src="${im('cut_home_rest')}" alt="">
+  <div style="position:relative;width:402px"><img class="crop" src="${im('cut_home_rest')}" alt="">${HOMEGIF.map((g,i)=>`<img src="ex/${g}.gif" alt="" style="position:absolute;top:48.1%;height:20.3%;left:${[11.2,47.5,83.8][i]}%;width:${i<2?27.4:11.9}%;object-fit:cover;object-position:left center;background:#fff">`).join('')}</div>
   </div>${cNav('home')}${cOver()}</div>`;
 }
 function cSettings(){
@@ -711,6 +721,7 @@ function act(a){
   paint('t');
 }
 function seenIfShown(){if(S.cEdit&&S.cEdit.unseen&&!S.draft)S.cEdit.unseen=false}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(!d)return;const i=+d.dataset.day;OPENDAY.has(i)?OPENDAY.delete(i):OPENDAY.add(i);paint('c');paint('t')});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.closest('.vp')||el.closest('.gtext')){e.preventDefault();act(el.dataset.a)}});
 
 /* ---------- guide ---------- */
