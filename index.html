@@ -650,7 +650,7 @@ function cHome(){
   const L=linked();const s=S.sess&&S.sess.by==='c';
   const next=MEALS.find(([m])=>S.plan[m].some(id=>!S.eaten.includes(eatKey(m,id))))||MEALS[0];
   return `<div class="as hasnav"><div class="scroll">
-  <div class="ghd"><div style="flex:1;min-width:0"><div class="ey">Good morning · Wed 9 Dec</div><div class="gname">Arjun</div></div>${L||S.trial?'':'<span class="prem" data-a="c:note:prem">Premium</span>'}<span class="avt" data-a="c:scr:settings">A</span></div>
+  <div class="ghd"><div style="flex:1;min-width:0"><div class="ey">Good morning · Wed 9 Dec</div><div class="gname">Arjun</div></div>${L||S.trial||S.join==='pending'?'':'<span class="prem" data-a="c:note:prem">Premium</span>'}<span class="avt" data-a="c:scr:settings">A</span></div>
   ${S.join==='pending'?`<div class="pend" data-a="c:sheet:pop"><span class="dot"></span><div style="flex:1;min-width:0"><div class="t1">Join request pending</div><div class="t2">Waiting for ${gym()?GYM:'Vikram Rao'}</div></div>${ICON.right}</div>`:''}
   ${weightPair('c')}
   <div style="height:186px;overflow:hidden" data-a="c:note:scan"><img class="crop" src="${im('cut_home_rest')}" alt="Snap your meal"></div>
@@ -2141,6 +2141,8 @@ const _tsClientK=TS.client;
 TS.client=()=>S.t.seg==='trek'?tCoach():_tsClientK();
 const _actK=act;
 act=function(a){const parts=a.split(':');const [p,k,v]=parts;
+ if(p==='c'&&S.join==='pending'&&((k==='scr'&&v==='trek')||(k==='note'&&(v==='cam'||v==='scan')))){S.c.sheet='wait';paint('c');return}
+ if(p==='c'&&k==='wgot'){S.c.sheet=null;paint('c');return}
  if(p==='t'&&k==='pdf'){flashT("Arjun's report PDF downloaded.");paint('t');return}
  if(p==='t'&&k==='rwfull'){S.t.rw=null;S.t.scr='reports';render();return}
  if(p==='t'&&k==='rwagain'){S.t.rw=0;paint('t');return}
@@ -2169,6 +2171,17 @@ ST.ttrek={t:'Trek inside each client (new)',ph:'t',go(){S.tgt=null;ensureLinked(
 ST.ttrw={t:'Trek reads his Rewind (new)',ph:'t',go(){S.tgt=null;ensureLinked();S.ttRw=true;S.tt=null;S.t.scr='client';S.t.seg='trek';S.c.scr='nutrition';S.c.open={B:true}},li:['Every 14 days, when Arjun\'s Progress Rewind comes in, his Trek reads it and opens with a card of suggested changes, like the one clients get.','<b>Edit</b>: pick 1,650, 1,600 or 1,550 cal, then <b>Done</b>.','<b>Confirm</b>: Arjun\'s Nutrition shows the new calories under "New plan from Vikram". <b>Discard</b>: nothing changes.']};
 ST.rw.go=function(){ensureLinked();S.t.scr='reports';S.t.rw=null;S.c.rw=null;S.ct=null;const c=ckS();c.btn=false;c.rw=true;c.m.push({w:'k',t:'Your new Progress Rewind is ready, Nov 3 to Nov 16. Tap Rewind at the top to watch it.'});S.c.scr='trek'};
 ST.rw.li=['Every 14 days Arjun gets a new <b>Progress Rewind</b> (B2B Premium, no paywall). Trek tells him; he taps <b>Rewind</b> at the top right of Trek.','12 cards: intro, workouts done, week 1 vs week 2, total kg lifted, strength best, sessions vs plan, most logged food, weight, food and weight, his Rewind type, the big picture, and the poster.','Tap the right side for the next card, the left side to go back.','Arjun (B2B client) can watch it, but there is <b>no PDF</b> for him: the last card only has Watch again.','Vikram: <b>Rewind</b> at the top right of Arjun\'s page plays the same 12 cards. The last card has <b>See full report</b>, which opens Reports with <b>Download PDF</b>.','B2C members are unchanged: they watch it and download the in-depth PDF.'];
+/* D458 (build 86): waiting for approval. Trek and photo scan locked, no Premium, until the gym or trainer accepts */
+const HOURGLASS='<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#E69D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11M6.5 21h11"/><path d="M8 3v3.2c0 1.5.8 2.9 2.1 3.7L12 11.2l1.9-1.3A4.5 4.5 0 0 0 16 6.2V3"/><path d="M8 21v-3.2c0-1.5.8-2.9 2.1-3.7L12 12.8l1.9 1.3A4.5 4.5 0 0 1 16 17.8V21"/><path d="M9.3 5.2h5.4c0 1.2-.7 2.2-1.6 2.8L12 8.8 10.9 8c-.9-.6-1.6-1.6-1.6-2.8z" fill="#E69D00" stroke="none"/></svg>';
+const _cOverW=cOver;
+cOver=function(){const h=_cOverW();if(S.c.sheet!=='wait')return h;
+ return h+`<div class="scrim" data-a="c:close"></div><div class="sheet" style="text-align:center;padding:12px 24px 30px"><div class="grab"></div>
+ <div style="width:72px;height:72px;border-radius:50%;background:rgba(230,157,0,.14);display:grid;place-items:center;margin:2px auto 0">${HOURGLASS}</div>
+ <h4 style="margin-top:18px;font-size:24px;font-weight:600;line-height:1.2">Waiting for approval</h4>
+ <p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--ink2)">Trek and photo scan open once your gym or trainer accepts you.</p>
+ <div style="margin-top:24px"><button class="btn ink" data-a="c:wgot">Got it</button></div></div>`};
+ST.cwait={t:'Waiting for approval',ph:'c',go(){if(gym()){ST.gjoin.go();OWN.O.auto=false;OWN.request();OWN.paint&&OWN.paint()}else{ST.join.go()}S.join='pending';S.ended=null;S.t.invSeg='p';S.c.sheet=null;S.c.scr='home';S.c.code=''},li:['Arjun has put in the code and waits for approval. Home looks as usual with the small <b>Join request pending</b> box. No Premium button at the top.','Trek and the photo scan button stay in the bottom bar. Tap either one: <b>Waiting for approval</b>, "Trek and photo scan open once your gym or trainer accepts you." <b>Got it</b> closes it.','No trial screen and no Premium screen while he waits.','Once he is accepted (the owner or trainer taps Accept), Trek and photo scan work as normal.','New in build 86 (D458).']};
+ORDER.gym.splice(ORDER.gym.indexOf('gjoin')+1,0,'cwait');ORDER.solo.splice(ORDER.solo.indexOf('join')+1,0,'cwait');
 ORDER.gym.splice(ORDER.gym.indexOf('opkg')+1,0,'ctrek');ORDER.gym.splice(ORDER.gym.indexOf('plan')+1,0,'ttrek');ORDER.gym.splice(ORDER.gym.indexOf('rw')+1,0,'ttrw');
 ORDER.solo.splice(ORDER.solo.indexOf('pkgs')+1,0,'ctrek');ORDER.solo.splice(ORDER.solo.indexOf('plan')+1,0,'ttrek');ORDER.solo.splice(ORDER.solo.indexOf('rw')+1,0,'ttrw');
 Object.keys(ST).forEach(k=>{const g=ST[k].go;if(!g)return;ST[k].go=function(){const o=ORDER[MODE];if(o.indexOf(k)>=0&&o.indexOf(k)<o.indexOf('ttrek'))exReset();return g.apply(this,arguments)}});
