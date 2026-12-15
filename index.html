@@ -1981,6 +1981,146 @@ setMode('gym');show(matchMedia('(max-width:760px)').matches?'c':'c');
 document.fonts&&document.fonts.ready.then(fit);
 
 document.fonts&&document.fonts.ready.then(fit);
+/* ===== Trek: client daily open (D449, B2B Premium too), client Rewind (D424/D329), coach Trek per client (concept) ===== */
+(function(){const st=document.createElement('style');st.textContent=`
+.tk{display:flex;flex-direction:column;gap:8px;padding:6px 16px 16px}
+.tk .b{align-self:flex-start;max-width:86%;background:#fff;border:1px solid #E4E4E4;border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:14.5px;line-height:1.42;color:#1C1C1E}
+.tk .m{align-self:flex-end;max-width:80%;background:#1C1C1E;color:#fff;border-radius:18px 18px 6px 18px;padding:10px 14px;font-size:14.5px;line-height:1.42}
+.tk .big{display:grid;gap:8px;margin-top:4px}
+.tk .bb{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 16px;border-radius:999px;border:1.3px solid #1C1C1E;background:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.tk .bb.p{background:#95D81A;border-color:#95D81A}
+.tk .chips{display:flex;flex-wrap:wrap;gap:8px}
+.tk .tkc{padding:8px 14px;border-radius:999px;border:1.3px solid #1C1C1E;background:#fff;font-size:13.5px;font-weight:600;cursor:pointer}
+.tk .tkc.p{background:#95D81A;border-color:#95D81A}
+.tk .card{align-self:stretch;background:#fff;border:1.3px solid #1C1C1E;border-radius:18px;padding:14px}
+.tk .card .ey{display:block;margin-bottom:6px}
+.tk .card .ln{font-size:14px;line-height:1.45;margin-top:4px}
+.tk .card .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tkhd{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.tkhd .t{font-size:22px;font-weight:700;flex:1}
+.tkpill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#1C1C1E;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+.tkpill i{width:8px;height:8px;border-radius:50%;background:#95D81A}
+.tkin{position:absolute;left:12px;right:12px;bottom:96px;display:flex;gap:8px;align-items:center;z-index:5}
+.tkin .f{flex:1;min-height:46px;border-radius:999px;border:1.3px solid #D5D5D5;background:#fff;display:flex;align-items:center;padding:0 16px;font-size:14px;color:#8A8A8A;cursor:pointer}
+.tkin .f.typed{color:#1C1C1E;border-color:#1C1C1E}
+.tkin .s{width:46px;height:46px;border-radius:50%;background:#1C1C1E;color:#fff;display:grid;place-items:center;font-weight:700;cursor:pointer}
+.tkin .s.on{background:#95D81A;color:#1C1C1E}
+.tkmem{margin:4px 16px 8px;background:#F3F9E6;border:1px solid #CFE8A0;border-radius:16px;padding:12px 14px}
+.tkmem .ey{display:block}.tkmem div{font-size:13.5px;margin-top:4px}
+.tknew{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;background:#95D81A;color:#1C1C1E;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+`;document.head.appendChild(st)})();
+const tkEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const TK_HELLO=['Good morning, Arjun. Welcome back.',"Let's get started. Feeling pumped up? Tell me what you want to start with."];
+const TK_NOTHING="Tell me what else you want to log, or ask me anything. I'm here whenever you're ready.";
+function ckS(){if(!S.ct)S.ct={m:TK_HELLO.map(t=>({w:'k',t})),btn:true,typed:null,logged:false};return S.ct}
+function ckFollow(){const c=ckS();
+ const k=S.sleep?(S.weight?null:'weight'):'sleep';
+ const s=k==='sleep'?'How did you sleep last night? Tell me your hours,':k==='weight'?"What's your weight today? Tell me the number,":null;
+ c.m.push({w:'k',t:s?`Bravo, your day has started. ${s} or ask me anything. I'm here whenever you're ready.`:'Bravo, your day has started. '+TK_NOTHING})}
+function ckLogged(){const c=ckS();if(c.logged)return;c.logged=true;ckFollow()}
+function tkMsgs(list,p){return list.map(x=>{
+ if(x.w==='k')return `<div class="b">${x.t}</div>`;
+ if(x.w==='m')return `<div class="m">${tkEsc(x.t)}</div>`;
+ if(x.w==='chips')return x.done?'':`<div class="chips">${x.c.map(([l,a,pr])=>`<span class="tkc${pr?' p':''}" data-a="${a}">${l}</span>`).join('')}</div>`;
+ if(x.w==='card')return `<div class="card"><span class="ey">${x.ey}</span>${x.lines.map(l=>`<div class="ln">${l}</div>`).join('')}${x.done?`<div class="ln" style="margin-top:10px;color:#6B8F1A;font-weight:700">${x.done}</div>`:`<div class="two"><button class="btn neon" data-a="${x.ok}">${x.okL||'Confirm'}</button><button class="btn out" data-a="${x.no}">Not now</button></div>`}</div>`;
+ return ''}).join('')}
+/* client: Trek's full screen chat */
+function cTrek(){const c=ckS();const rwReady=!!S.ct.rw;
+ const big=c.btn?`<div class="big">${[['Log a meal','meal',1],['Log sleep','sleep'],['Log weight','weight'],['Start your workout','wk'],['Ask me anything','ask']].map(([l,k,p])=>`<span class="bb${p?' p':''}" data-a="c:tk:${k}">${l}</span>`).join('')}</div>`:'';
+ return `<div class="as hasnav"><div class="scroll" id="tkc" style="padding-bottom:170px">
+ <div class="tkhd"><span class="t">Trek</span>${rwReady?`<span class="tkpill" data-a="c:rwgo"><i></i>Rewind</span>`:''}</div>
+ <div class="tk">${tkMsgs(c.m,'c')}${big}</div></div>
+ <div class="tkin"><span class="f${c.typed?' typed':''}" data-a="c:tk:${c.typed?'send':'type'}">${c.typed?tkEsc(c.typed.t):'Message Trek'}</span><span class="s${c.typed?' on':''}" data-a="c:tk:${c.typed?'send':'type'}">↑</span></div>
+ ${cNav('trek')}${cOver()}</div>`}
+CS.trek=cTrek;
+function ckAct(v){const c=ckS();const me=t=>c.m.push({w:'m',t}),tk=t=>c.m.push({w:'k',t});
+ const endBig=()=>{c.btn=false};
+ c.m.forEach(x=>{if(x.w==='chips')x.done=true});
+ switch(v){
+  case 'meal':endBig();me('Log a meal');tk("Nice. What did you have last? It doesn't have to be from your plan. Snap it, or just tell me.");c.m.push({w:'chips',c:[['Snap it','c:note:cam'],['Describe what you had','c:tk:desc']]});break;
+  case 'desc':{const ids=S.plan.B;{const n=ids.map(id=>FOOD[id][0].toLowerCase());me('Had my breakfast: '+n.slice(0,-1).join(', ')+' and '+n[n.length-1])}
+   c.m.push({w:'card',ey:'Breakfast',lines:ids.map(id=>`${FOOD[id][0]} · ${FOOD[id][1]} · ${FOOD[id][2]} cal`),ok:'c:tk:mealok',no:'c:tk:mealno'});break}
+  case 'mealok':{const ids=S.plan.B;const card=c.m.filter(x=>x.w==='card').pop();if(card)card.done='Logged';
+   ids.forEach(id=>{const k=eatKey('B',id);if(!S.eaten.includes(k))S.eaten.push(k)});
+   const kc=ids.reduce((a,id)=>a+FOOD[id][2],0),pr=ids.reduce((a,id)=>a+parseInt(FOOD[id][3]),0);
+   const n=ids.map(id=>FOOD[id][0]);tk(`Logged: ${n.slice(0,-1).join(', ')} and ${n[n.length-1]}. ${kc} cal, ${pr} g protein.`);
+   if(linked())notify('t','Arjun logged breakfast');ckLogged();render();return true}
+  case 'mealno':{const card=c.m.filter(x=>x.w==='card').pop();if(card)card.done='Not logged';tk('OK, nothing logged. Tell me when you want to log it.');break}
+  case 'sleep':endBig();me('Log sleep');tk('How many hours did you sleep last night?');c.m.push({w:'chips',c:['5','6','7','8'].map(h=>[h==='8'?'8 h+':h+' h','c:tk:sl'+h])});break;
+  case 'sl5':case 'sl6':case 'sl7':case 'sl8':{const h=v.slice(2);me(h==='8'?'8 h+':h+' h');S.sleep=h;tk(`Logged: ${h==='8'?'8+':h} hours of sleep.`);if(linked())notify('t','Sleep logged: '+(h==='8'?'8+':h)+' h');ckLogged();render();return true}
+  case 'weight':endBig();me('Log weight');tk("What's your weight today?");c.typed={t:(Math.round((S.weight-0.2)*10)/10).toFixed(1)+' kg',k:'w'};break;
+  case 'wk':endBig();me('Start your workout');S.c.scr='workout';break;
+  case 'ask':endBig();me('Ask me anything');tk('Sure, go ahead. How can I help you?');c.typed={t:'Can I have roti in place of rice at lunch?',k:'q'};break;
+  case 'type':if(!c.typed)c.typed={t:'Can I have roti in place of rice at lunch?',k:'q'};break;
+  case 'send':{const ty=c.typed;c.typed=null;if(!ty)break;endBig();me(ty.t);
+   if(ty.k==='w'){S.weight=parseFloat(ty.t);tk(`Logged: ${ty.t}.`);if(linked())notify('t','Weight now '+S.weight.toFixed(1)+' kg');ckLogged();render();return true}
+   tk('Yes, that works. 2 rotis are close to 1 katori of rice in calories, and the fibre keeps you full longer. Your day stays on track.');
+   if(!c.logged)tk("Want to log your sleep? Just tell me your hours.");break}
+ }
+ paint('c');return true}
+/* client: Rewind overlay (B2B Premium client gets it like B2C Premium, D424) */
+const _cOverK=cOver;
+cOver=function(){if(S.c.rw==null)return _cOverK();const i=S.c.rw;
+ return _cOverK()+`<div class="rwp"><img src="${IMG['rw_'+RW[i]]}" alt="Progress Rewind card ${i+1} of ${RW.length}"><b class="rwl" data-a="c:rwp"></b><b class="rwr" data-a="c:rwn"></b><b class="rwx" data-a="c:rwx" aria-label="Close"></b></div>`};
+/* trainer: coach Trek inside one client's page (concept, not built yet) */
+function ttS(){if(!S.tt)S.tt={m:[{w:'k',t:"Hey Vikram, I'm here to help you coach Arjun better."},{w:'k',t:"Tell me anything you want me to remember about him, or any change you want in his plan. Let's get started."}],mem:[],typed:null,used:{}};return S.tt}
+function ttChips(){const t=ttS();const all=[['Remember: shoulder pain','mem'],['He skips his dinner','din'],['How is his week going?','week']];return all.filter(([,k])=>!t.used[k])}
+function tCoach(){const t=ttS();const ch=ttChips();
+ return `<div class="as hasnav"><div class="scroll" id="tkt" style="padding-bottom:230px">${tHead()}
+ <div class="tkhd" style="padding-top:4px"><span class="t" style="font-size:19px">Trek for Arjun<span class="tknew">NEW</span></span></div>
+ <div style="padding:0 16px 6px;font-size:12.5px;color:var(--muted)">Your coaching partner for Arjun only. It knows his plan, logs and Rewinds.</div>
+ ${t.mem.length?`<div class="tkmem"><span class="ey">Trek remembers about Arjun</span>${t.mem.map(x=>`<div>• ${x}</div>`).join('')}</div>`:''}
+ <div class="tk">${tkMsgs(t.m,'t')}${ch.length?`<div class="chips">${ch.map(([l,k])=>`<span class="tkc" data-a="t:tt:${k}">${l}</span>`).join('')}</div>`:''}</div></div>
+ <div class="tkin"><span class="f${t.typed?' typed':''}" data-a="t:tt:${t.typed?'send':'type'}">${t.typed?tkEsc(t.typed.t):'Message Trek about Arjun'}</span><span class="s${t.typed?' on':''}" data-a="t:tt:${t.typed?'send':'type'}">↑</span></div>
+ ${segNav('trek')}${tOver()}</div>`}
+const TT_TEXT={mem:'Arjun has left shoulder pain since last week. Remember that.',din:'He keeps skipping his dinner aloo baingan. Change it to something he will eat.',week:'How is his week going?'};
+function ttAct(v){const t=ttS();const tk=x=>t.m.push({w:'k',t:x});
+ if(TT_TEXT[v]){t.typed={t:TT_TEXT[v],k:v};paint('t');return true}
+ if(v==='type'){const ch=ttChips();if(ch.length)t.typed={t:TT_TEXT[ch[0][1]],k:ch[0][1]};paint('t');return true}
+ if(v==='send'){const ty=t.typed;t.typed=null;if(!ty){paint('t');return true}t.used[ty.k]=true;t.m.push({w:'m',t:ty.t});
+  if(ty.k==='mem'){t.mem.push('Left shoulder pain, since early Dec');tk("Got it. Saved to Arjun's notes. I'll keep his shoulder in mind for every change I suggest, and keep heavy overhead pressing out of it.")}
+  if(ty.k==='din'){const has=S.plan.D.includes('F118');const from=has?'F118':S.plan.D[0];
+   tk('His last Rewind shows 80% diet on plan, and dinner is where he misses most. Here is a change for you to check:');
+   t.m.push({w:'card',ey:"Change Arjun's plan",lines:[`<b>Dinner:</b> ${FOOD[from][0]} out, ${FOOD.F003[0]} in`,`${FOOD[from][2]} cal → ${FOOD.F003[2]} cal. His day stays close to 1,742 cal.`,'From today on. Arjun sees it as your change.'],ok:'t:tt:ok:'+from,no:'t:tt:no',okL:'Confirm'})}
+  if(ty.k==='week'){const eaten=S.eaten.length,tot=Object.values(S.plan).reduce((a,x)=>a+x.length,0);
+   tk(`This week: ${2+S.logs.length} of 5 workouts done. Today he has ticked ${eaten} of ${tot} plan foods. Weight ${S.weight.toFixed(1)} kg${S.sleep?`, slept ${S.sleep==='8'?'8+':S.sleep} h last night`:''}. Squat is his best lift (105 kg). Legs are 1 session behind plan, so keep Day 4 this week.`)}
+  paint('t');return true}
+ if(v==='ok'){return false}
+ if(v==='no'){const card=t.m.filter(x=>x.w==='card').pop();if(card)card.done='Not changed';tk("OK, his plan stays as it is.");paint('t');return true}
+ return false}
+function ttConfirm(from){const t=ttS();const card=t.m.filter(x=>x.w==='card').pop();if(card&&card.done)return;if(card)card.done='Plan changed';
+ const sw=pl=>{if(!pl)return;const i=pl.D.indexOf(from);if(i>=0)pl.D[i]='F003';else pl.D.push('F003')};
+ sw(S.plan);if(S.draft)sw(S.draft);S.eaten=S.eaten.filter(x=>x!==eatKey('D',from));
+ t.m.push({w:'k',t:`Done. Arjun's dinner now has ${FOOD.F003[0]} in place of ${FOOD[from][0]}. He sees it as your change, under New plan from Vikram.`});
+ S.t.sentAt=Date.now();flashT('Plan sent. Arjun sees it now.');notify('c','New plan from Vikram');render()}
+/* segNav: Overview / Plan / Trek */
+segNav=function(on){const it=(k,l,ic)=>`<b class="${on===k?'on':''}" data-a="t:seg:${k}">${ICON[ic](on===k?'#95D81A':'#A9A9A9')}${l}</b>`;
+ return `<div class="nav">${it('ov','OVERVIEW','n_ov')}${it('plan','PLAN','n_plan')}${it('trek','TREK','n_trek')}</div>`};
+const _tsClientK=TS.client;
+TS.client=()=>S.t.seg==='trek'?tCoach():_tsClientK();
+const _actK=act;
+act=function(a){const parts=a.split(':');const [p,k,v]=parts;
+ if(p==='c'&&k==='tk'){if(ckAct(v))return}
+ if(p==='c'&&k==='rwgo'){S.c.rw=0;S.ct&&(S.ct.rwSeen=true);paint('c');return}
+ if(p==='c'&&k==='rwn'){S.c.rw=S.c.rw+1>=RW.length?null:S.c.rw+1;paint('c');return}
+ if(p==='c'&&k==='rwp'){S.c.rw=Math.max(0,S.c.rw-1);paint('c');return}
+ if(p==='c'&&k==='rwx'){S.c.rw=null;paint('c');return}
+ if(p==='t'&&k==='tt'){if(v==='ok'){ttConfirm(parts[3]);return}if(ttAct(v))return}
+ _actK(a);
+ if(p==='c'&&k==='scr'&&v==='trek'){const el=document.getElementById('tkc');if(el)el.scrollTop=el.scrollHeight}
+};
+/* keep chats scrolled to the newest message */
+const _paintK=paint;
+paint=function(p){_paintK(p);if(p==='c'||p==='t'){const el=document.getElementById(p==='c'?'tkc':'tkt');if(el)el.scrollTop=el.scrollHeight}};
+/* guide steps */
+ST.ctrek={t:"Client's Trek opens first",ph:'c',go(){ensureLinked();S.ct=null;S.c.rw=null;S.c.scr='trek';S.t.scr='client';S.t.seg='ov'},li:['Arjun is now B2B Premium (live package and published plan). His first open of the day is <b>Trek</b>, full screen: "Good morning, Arjun. Welcome back."','The same <b>5 buttons</b> as every FitTrek Premium member: Log a meal, Log sleep, Log weight, Start your workout, Ask me anything.','Try <b>Log a meal</b>, Describe what you had, Confirm: breakfast is ticked on his Home and Vikram\'s Diet compliance moves. Or <b>Log sleep</b> or <b>Log weight</b>: Vikram\'s Overview updates.','After the first log: "Bravo, your day has started" with one next step. The buttons are gone for the day.']};
+ST.ttrek={t:'Trek for the trainer (new)',ph:'t',go(){ensureLinked();S.tt=null;S.draft=null;S.cEdit=null;S.t.scr='client';S.t.seg='trek';S.c.scr='nutrition';S.c.open={D:true}},li:['Vikram: open Arjun, tap <b>Trek</b> at the bottom. This Trek is Arjun\'s only: it knows his plan, logs and Rewinds. Each client has their own.','Tap <b>Remember: shoulder pain</b>, then send. Trek saves it to "Trek remembers about Arjun" and keeps it in mind for every change.','Tap <b>He skips his dinner</b>, send. Trek shows a confirmation card. Tap <b>Confirm</b>: the plan changes from Vikram\'s side.','Arjun\'s phone: "New plan from Vikram" and his Dinner changes. He never sees that Trek made it, same as Vikram only sees "Arjun changed his plan".','<b>How is his week going?</b> gives a quick read from his logs.']};
+ST.rw.go=function(){ensureLinked();S.t.scr='reports';S.t.rw=null;S.c.rw=null;S.ct=null;const c=ckS();c.btn=false;c.rw=true;c.m.push({w:'k',t:'Your new Progress Rewind is ready, Nov 3 to Nov 16. Tap Rewind at the top to watch it.'});S.c.scr='trek'};
+ST.rw.li=['Every 14 days Arjun gets a new <b>Progress Rewind</b> (B2B Premium, no paywall). Trek tells him; he taps <b>Rewind</b> at the top of Trek.','12 cards: intro, workouts done, week 1 vs week 2, total kg lifted, strength best, sessions vs plan, most logged food, weight, food and weight, his Rewind type, the big picture, and the poster.','Tap the right side for the next card, the left side to go back.','Vikram: Arjun\'s page, ⋮ menu, <b>Reports</b>, <b>Play the Rewind</b>: the same 12 cards. Full report has the in-depth analysis and Download PDF.'];
+ORDER.gym.splice(ORDER.gym.indexOf('opkg')+1,0,'ctrek');ORDER.gym.splice(ORDER.gym.indexOf('plan')+1,0,'ttrek');
+ORDER.solo.splice(ORDER.solo.indexOf('pkgs')+1,0,'ctrek');ORDER.solo.splice(ORDER.solo.indexOf('plan')+1,0,'ttrek');
+gk=ORDER.gym[0];setMode('gym');
+
 </script>
 </body>
 </html>
