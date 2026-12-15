@@ -627,7 +627,7 @@ function chips(a){return `<div class="chips"><span class="chp">${a[0]} kcal</spa
 function mealHead(ic,name,open,ch,right,act){return `<div class="mh"${act?` data-a="${act}"`:''}>${ICON[ic]}<div style="flex:1;min-width:0"><div class="row" style="gap:6px"><span class="t">${name}</span>${open?ICON.up:ICON.chev}</div>${ch}</div>${right||''}</div>`}
 function dayCard(i,open,act,p){
   const rows=open?`<div class="daybody">${DAYEX[i].map(e=>`<div class="exr" data-a="${p}:note:ex"><img class="thumb" src="${gif(e[0])}" alt="" loading="lazy"><div style="flex:1;min-width:0"><div class="n">${e[1]}</div><div class="c">${exSub(e)}</div></div></div>`).join('')}</div>`:'';
-  return `<div class="dayc"><div class="dayh" data-a="${act}"><img class="mus" src="${im(i===0?'arm_on':'arm')}" alt=""><div style="flex:1;min-width:0"><div class="n">Day ${i+1} · ${DAYS[i]}</div><div class="c">5 EXERCISES</div></div>${open?ICON.up:ICON.chev}</div>${rows}</div>`;
+  return `<div class="dayc"><div class="dayh" data-a="${act}"><img class="mus" src="${im(i===0?'arm_on':'arm')}" alt=""><div style="flex:1;min-width:0"><div class="n">Day ${i+1} · ${DAYS[i]}</div><div class="c">${DAYEX[i].length} EXERCISES</div></div>${open?ICON.up:ICON.chev}</div>${rows}</div>`;
 }
 function weightPair(p){
   const wk=(78.7-S.weight);const togo=(S.weight-72);
@@ -878,7 +878,7 @@ function tOver(){
    <div class="mrow" data-a="t:scr:reports">${ICON.s_doc}<span class="sp">Reports</span><span class="note">1 new</span></div>
    <div class="mrow" style="color:#EC221F" data-a="t:modal:rmc">${ICON.s_rm}<span class="sp">Remove client</span></div></div></div>`;
   if(m==='rmc') h=`<div class="scrim" data-a="t:close"></div><div class="dlg" style="background:var(--white)"><h4>Remove Arjun Sharma?</h4><p>He keeps everything he has logged.</p><div class="two"><button class="btn" style="background:#D9D9D9" data-a="t:remove">Remove</button><button class="btn ink" data-a="t:close">Cancel</button></div></div>`;
-  if(m==='start') h=`<div class="scrim" data-a="t:close"></div><div class="sheet"><div class="grab"></div><h4>Start a session with Arjun</h4><p style="margin-top:4px">Choose the workout to log</p><div style="display:grid;gap:8px;margin-top:16px">${DAYS.map((d,i)=>`<div class="srow" data-a="t:wk:tstart:${i}"><img class="mus" src="${im(i===0?'arm_on':'arm')}" alt=""><div style="flex:1;min-width:0"><div class="n">${d}</div><div class="c">5 EXERCISES</div></div>${ICON.right}</div>`).join('')}</div></div>`;
+  if(m==='start') h=`<div class="scrim" data-a="t:close"></div><div class="sheet"><div class="grab"></div><h4>Start a session with Arjun</h4><p style="margin-top:4px">Choose the workout to log</p><div style="display:grid;gap:8px;margin-top:16px">${DAYS.map((d,i)=>`<div class="srow" data-a="t:wk:tstart:${i}"><img class="mus" src="${im(i===0?'arm_on':'arm')}" alt=""><div style="flex:1;min-width:0"><div class="n">${d}</div><div class="c">${DAYEX[i].length} EXERCISES</div></div>${ICON.right}</div>`).join('')}</div></div>`;
   h+=weightSheet('t');
   h+=toast(S.t.toast);
   return h;
@@ -1420,7 +1420,7 @@ function tWorkout(){
    else btn=`<button class="btn neon" data-a="t:wk:tstart:${i}">Start session with Arjun</button>`;
   }
   const body=open?`<div class="daybody">${DAYEX[i].map(e=>`<div class="exr" data-a="t:note:ex"><img class="thumb" src="${gif(e[0])}" alt="" loading="lazy"><div style="flex:1;min-width:0"><div class="n">${e[1]}</div><div class="c">${exSub(e)}</div></div><span class="pr">${e[4]?e[4]+' kg × '+e[5]:'× '+e[5]}</span></div>`).join('')}<div style="margin-top:12px">${btn}</div></div>`:'';
-  return `<div class="dayc"><div class="dayh" data-a="t:wday:${i}"><img class="mus" src="${im(i===0?'arm_on':'arm')}" alt=""><div style="flex:1;min-width:0"><div class="n">Day ${i+1} · ${name}</div><div class="c" style="display:flex;gap:8px;align-items:center">5 EXERCISES ${tag}</div></div>${open?ICON.up:ICON.chev}</div>${body}</div>`}).join('');
+  return `<div class="dayc"><div class="dayh" data-a="t:wday:${i}"><img class="mus" src="${im(i===0?'arm_on':'arm')}" alt=""><div style="flex:1;min-width:0"><div class="n">Day ${i+1} · ${name}</div><div class="c" style="display:flex;gap:8px;align-items:center">${DAYEX[i].length} EXERCISES ${tag}</div></div>${open?ICON.up:ICON.chev}</div>${body}</div>`}).join('');
  return `<div class="as"><div class="scroll">
  <div class="ahd"><span class="cb" data-a="t:client">${ICON.back}</span><span class="nm">Arjun's workouts</span></div>
  <div class="sub">Day 1 to Day 5 of his plan</div>
@@ -2029,6 +2029,7 @@ function tkMsgs(list,p){return list.map(x=>{
  if(x.w==='m')return `<div class="m">${tkEsc(x.t)}</div>`;
  if(x.w==='chips')return x.done?'':`<div class="chips">${x.c.map(([l,a,pr])=>`<span class="tkc${pr?' p':''}" data-a="${a}">${l}</span>`).join('')}</div>`;
  if(x.w==='info')return `<div class="card" style="border-color:#E4E4E4"><span class="ey">${x.ey}</span>${x.rows.map(([a,b])=>`<div class="ln" style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--muted)">${a}</span><b style="text-align:right">${b}</b></div>`).join('')}</div>`;
+ if(x.w==='rv')return rvCard(x);
  if(x.w==='card')return `<div class="card"><span class="ey">${x.ey}</span>${x.lines.map(l=>`<div class="ln">${l}</div>`).join('')}${x.done?`<div class="ln" style="margin-top:10px;color:#6B8F1A;font-weight:700">${x.done}</div>`:`<div class="two"><button class="btn neon" data-a="${x.ok}">${x.okL||'Confirm'}</button><button class="btn out" data-a="${x.no}">Not now</button></div>`}</div>`;
  return ''}).join('')}
 /* client: Trek's full screen chat */
@@ -2069,44 +2070,70 @@ function ckAct(v){const c=ckS();const me=t=>c.m.push({w:'m',t}),tk=t=>c.m.push({
 const _cOverK=cOver;
 cOver=function(){if(S.c.rw==null)return _cOverK();const i=S.c.rw;
  return _cOverK()+`<div class="rwp"><img src="${IMG['rw_'+RWC[i]]}" alt="Progress Rewind card ${i+1} of ${RW.length}"><b class="rwl" data-a="c:rwp"></b><b class="rwr" data-a="c:rwn"></b><b class="rwx" data-a="c:rwx" aria-label="Close"></b></div>`};
-/* trainer: coach Trek inside one client's page (concept, not built yet) */
-function ttS(){const up=Math.max(0.1,Math.round((S.weight-77.2)*10)/10).toFixed(1);if(!S.tt)S.tt={m:[{w:'k',t:"Hey Vikram, I'm here to help you coach Arjun better."},{w:'k',t:"Tell me anything you want me to remember about him, or any change you want in his plan. Let's get started."},
- {w:'info',ey:'Arjun since his last Rewind',rows:[['Last Rewind','8 of 8 workouts, 1.2 kg lost'],['Weight then','77.2 kg on Nov 16'],['Weight now',S.weight.toFixed(1)+' kg, back up '+up+' kg'],['Diet on plan','80%, dinner missed most'],['Most logged food','Paneer bhurji, 9 days']]},
- {w:'k',t:"One thing I'd change: his weight is back up "+up+" kg since his last Rewind, while he trains every session. His calories are the easiest lever. Want me to bring them down a little?"}],mem:[],typed:null,used:{}};return S.tt}
-function ttChips(){const t=ttS();const all=[['Yes, lower his calories','cal'],['Remember: shoulder pain','mem'],['He skips his dinner','din'],['How is his week going?','week']];return all.filter(([,k])=>!t.used[k])}
+/* trainer: Trek inside each client's page (concept, not built yet). One Trek per client; it never talks to the client's Trek. */
+const DAYEX0=JSON.parse(JSON.stringify(DAYEX));
+function exReset(){DAYEX.forEach((d,i)=>{d.length=0;DAYEX0[i].forEach(e=>d.push(e.slice()))})}
+const _initK=init;init=function(){exReset();_initK()};
+function ttS(){if(S.tt)return S.tt;const rw=!!S.ttRw;const up=Math.max(0.1,Math.round((S.weight-77.2)*10)/10).toFixed(1);
+ const m=[{w:'k',t:'Hi Vikram, good to see you.'}];
+ if(!rw)m.push({w:'k',t:"I've got Arjun's plan, his logs and his Rewinds here, plus anything you tell me about him. I'm here whenever you need me."});
+ else{m.push({w:'k',t:"Arjun's new Progress Rewind is in, Nov 3 to Nov 16. I went through it."});
+  m.push({w:'info',ey:"Arjun's Rewind, Nov 3 to Nov 16",rows:[['Workouts','8 of 8 done'],['Weight','77.2 kg, now '+S.weight.toFixed(1)+' kg (up '+up+' kg)'],['Diet on plan','80%, dinner missed most'],['Strength best','Squat 105 kg'],['Most logged food','Paneer bhurji, 9 days']]});
+  m.push({w:'k',t:"He trains every session, but his weight is back up "+up+" kg. Here is what I'd change:"});
+  m.push({w:'rv',cal:1600,edit:false,done:null})}
+ S.tt={m,mem:S.ttMem||[],typed:null,used:{}};return S.tt}
+function ttChips(){const t=ttS();if(S.ttRw){const c=t.m.find(x=>x.w==='rv');return c&&c.done&&!t.used.week?[['How is his week going?','week']]:[]}
+ const all=[['Note: shoulder pain','mem']];if(t.used.mem)all.push(['Change his workout','wk']);all.push(['He keeps skipping dinner','din'],['How is his week going?','week']);
+ return all.filter(([,k])=>!t.used[k])}
+const RVC=[1650,1600,1550];
+function rvCard(x){const carb=c=>272-Math.floor((1742-c)/4);const tile=(l,now,was)=>`<div style="flex:1;min-width:0;border:1px solid #E4E4E4;border-radius:14px;padding:10px 12px"><span class="ey" style="font-size:9.5px">${l}</span><div style="font-size:19px;font-weight:700;margin-top:4px">${now}</div><div style="font-size:12px;color:var(--muted);text-decoration:line-through">${was}</div></div>`;
+ return `<div class="card"><span class="ey">Suggested changes after his Rewind</span>
+ <div style="display:flex;gap:8px;margin:10px 0 8px">${tile('Daily calories',fmt(x.cal)+' cal','1,742 cal')}${tile('Carbs',carb(x.cal)+' g','272 g')}</div>
+ ${x.edit?`<div class="ln" style="margin-bottom:6px">Pick his daily calories:</div><div class="chips" style="margin-bottom:8px">${RVC.map(c=>`<span class="tkc${c===x.cal?' p':''}" data-a="t:tt:rvc:${c}">${fmt(c)} cal</span>`).join('')}</div>`:''}
+ <div class="ln">Protein and fat stay the same. Every meal is resized a little to fit.</div>
+ <div class="ln" style="color:var(--muted)">Workouts stay the same: 8 of 8 done.${S.ttMem&&S.ttMem.length?' Shoulder note kept.':''}</div>
+ ${x.done?`<div class="ln" style="margin-top:10px;color:#6B8F1A;font-weight:700">${x.done}</div>`:`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px"><button class="btn neon" data-a="t:tt:rvok">Confirm</button><button class="btn out" data-a="t:tt:rvedit">${x.edit?'Done':'Edit'}</button><button class="btn out" data-a="t:tt:rvno">Discard</button></div>`}</div>`}
 function tCoach(){const t=ttS();const ch=ttChips();
  return `<div class="as hasnav"><div class="scroll" id="tkt" style="padding-bottom:230px">${tHead()}
  <div class="tkhd" style="padding-top:4px"><span class="t" style="font-size:19px">Trek for Arjun<span class="tknew">NEW</span></span></div>
- <div style="padding:0 16px 6px;font-size:12.5px;color:var(--muted)">Your coaching partner for Arjun only. It knows his plan, logs and Rewinds.</div>
+ <div style="padding:0 16px 6px;font-size:12.5px;color:var(--muted)">Knows Arjun only: his plan, logs, Rewinds and your notes. Sunil and Ravi each have their own.</div>
  ${t.mem.length?`<div class="tkmem"><span class="ey">Trek remembers about Arjun</span>${t.mem.map(x=>`<div>• ${x}</div>`).join('')}</div>`:''}
  <div class="tk">${tkMsgs(t.m,'t')}${ch.length?`<div class="chips">${ch.map(([l,k])=>`<span class="tkc" data-a="t:tt:${k}">${l}</span>`).join('')}</div>`:''}</div></div>
  <div class="tkin"><span class="f${t.typed?' typed':''}" data-a="t:tt:${t.typed?'send':'type'}">${t.typed?tkEsc(t.typed.t):'Message Trek about Arjun'}</span><span class="s${t.typed?' on':''}" data-a="t:tt:${t.typed?'send':'type'}">↑</span></div>
  ${segNav('trek')}${tOver()}</div>`}
-const TT_TEXT={cal:'Yes, lower his calories a little.',mem:'Arjun has left shoulder pain since last week. Remember that.',din:'He keeps skipping his dinner aloo baingan. Change it to something he will eat.',week:'How is his week going?'};
+const TT_TEXT={mem:'Arjun felt pain in his left shoulder during dips today. Remember that.',wk:'Change his workout for this week.',din:'He keeps skipping dinner. What can we do?',week:'How is his week going?',dinP:'Go with paneer bhurji.',dinD:'Go with dal tadka.'};
+function ttDinCard(to){const t=ttS();const from=S.plan.D.includes('F118')?'F118':S.plan.D[0];
+ t.m.push({w:'card',ey:"Change Arjun's plan",lines:[`<b>Dinner:</b> ${FOOD[from][0]} out, ${FOOD[to][0]} in`,`${FOOD[from][2]} cal → ${FOOD[to][2]} cal. Protein ${parseInt(FOOD[from][3])} g → ${parseInt(FOOD[to][3])} g.`,'From today on. Arjun sees it as your change.'],ok:'t:tt:ok:'+from+':'+to,no:'t:tt:no',okL:'Confirm'})}
 function ttAct(v){const t=ttS();const tk=x=>t.m.push({w:'k',t:x});
+ if(v==='dinP'||v==='dinD'){const c=t.m.filter(x=>x.w==='chips').pop();if(c)c.done=true;t.m.push({w:'m',t:TT_TEXT[v]});
+  tk(v==='dinP'?'Good call, he already eats it most days. Here is the change:':'Good call, it is light and easy to stick to. Here is the change:');ttDinCard(v==='dinP'?'F557':'F053');paint('t');return true}
  if(TT_TEXT[v]){t.typed={t:TT_TEXT[v],k:v};paint('t');return true}
  if(v==='type'){const ch=ttChips();if(ch.length)t.typed={t:TT_TEXT[ch[0][1]],k:ch[0][1]};paint('t');return true}
  if(v==='send'){const ty=t.typed;t.typed=null;if(!ty){paint('t');return true}t.used[ty.k]=true;t.m.push({w:'m',t:ty.t});
-  if(ty.k==='cal'){tk('Here is the change for you to check:');
-   t.m.push({w:'card',ey:"Change Arjun's plan",lines:['<b>Daily calories:</b> 1,742 cal → 1,600 cal','Carbs 272 g → 237 g. Protein and fat stay the same.','Every meal is resized a little to fit. About 0.4 kg a week.','From today on. Arjun sees it as your change.'],ok:'t:tt:okcal',no:'t:tt:no',okL:'Confirm'})}
-  if(ty.k==='mem'){t.mem.push('Left shoulder pain, since early Dec');tk("Got it. Saved to Arjun's notes. I'll keep his shoulder in mind for every change I suggest, and keep heavy overhead pressing out of it.")}
-  if(ty.k==='din'){const from=S.plan.D.includes('F118')?'F118':S.plan.D[0];
-   tk('Dinner is where he misses most. Dal tadka is an easy dinner to stick to, and it lifts his protein. Here is the change:');
-   t.m.push({w:'card',ey:"Change Arjun's plan",lines:[`<b>Dinner:</b> ${FOOD[from][0]} out, ${FOOD.F053[0]} in`,`${FOOD[from][2]} cal → ${FOOD.F053[2]} cal. Protein ${parseInt(FOOD[from][3])} g → 12 g.`,'From today on. Arjun sees it as your change.'],ok:'t:tt:ok:'+from,no:'t:tt:no',okL:'Confirm'})}
+  if(ty.k==='mem'){t.mem.push('Left shoulder pain during dips, since 15 Dec');S.ttMem=t.mem;tk("Noted. I'll keep his left shoulder in mind whenever you change his plan.")}
+  if(ty.k==='wk'){tk("Your note says his left shoulder hurt during dips, so I'd go easy on it. These two load the shoulder most:");
+   t.m.push({w:'card',ey:"Change Arjun's workout",lines:['<b>Day 1, Chest, Triceps:</b> Triceps Dip out','<b>Day 3, Shoulders, Abs:</b> Band Shoulder Press out','Everything else stays. Add them back once his shoulder is fine.','Arjun sees it as your change.'],ok:'t:tt:okwk',no:'t:tt:no',okL:'Confirm'})}
+  if(ty.k==='din'){tk('Dinner is the meal he misses most. He logs paneer bhurji more than anything else (9 days), so he likes it. Two easy options:');
+   t.m.push({w:'chips',c:[[`Paneer bhurji, ${FOOD.F557[2]} cal, ${parseInt(FOOD.F557[3])} g protein`,'t:tt:dinP',1],[`Dal tadka, ${FOOD.F053[2]} cal, ${parseInt(FOOD.F053[3])} g protein`,'t:tt:dinD']]})}
   if(ty.k==='week'){const eaten=S.eaten.length,tot=Object.values(S.plan).reduce((a,x)=>a+x.length,0);
-   tk(`This week: ${2+S.logs.length} of 5 workouts done. Today he has ticked ${eaten} of ${tot} plan foods. Weight ${S.weight.toFixed(1)} kg${S.sleep?`, slept ${S.sleep==='8'?'8+':S.sleep} h last night`:''}. Squat is his best lift (105 kg). Legs are 1 session behind plan, so keep Day 4 this week.`)}
+   tk(`This week: ${2+S.logs.length} of 5 workouts done. Today he has ticked ${eaten} of ${tot} plan foods. Weight ${S.weight.toFixed(1)} kg${S.sleep?`, slept ${S.sleep==='8'?'8+':S.sleep} h last night`:''}. Squat is his best lift (105 kg).${t.mem.length?' Your note: left shoulder pain, so no dips or overhead pressing for now.':''}`)}
   paint('t');return true}
- if(v==='ok'){return false}
- if(v==='no'){const card=t.m.filter(x=>x.w==='card').pop();if(card)card.done='Not changed';tk("OK, his plan stays as it is.");paint('t');return true}
+ if(v==='rvedit'){const c=t.m.find(x=>x.w==='rv');if(c&&!c.done)c.edit=!c.edit;paint('t');return true}
+ if(v==='rvno'){const c=t.m.find(x=>x.w==='rv');if(c&&!c.done){c.done='Discarded';c.edit=false;tk('OK, his plan stays as it is.')}paint('t');return true}
+ if(v==='rvok'){const c=t.m.find(x=>x.w==='rv');if(!c||c.done)return true;c.done='Plan changed';c.edit=false;S.tgt=c.cal;
+  tk(`Done. Arjun's daily calories are now ${fmt(c.cal)}. He sees it as your change, under New plan from Vikram.`);
+  S.t.sentAt=Date.now();flashT('Plan sent. Arjun sees it now.');notify('c','New plan from Vikram');S.c.scr='nutrition';render();return true}
+ if(v==='okwk'){const c=t.m.filter(x=>x.w==='card').pop();if(!c||c.done)return true;c.done='Plan changed';
+  const rm=(d,id)=>{const i=DAYEX[d].findIndex(e=>e[0]===id);if(i>=0)DAYEX[d].splice(i,1)};rm(0,'0814');rm(2,'0997');
+  tk('Done. Triceps Dip and Band Shoulder Press are off his plan. He sees it as your change, under New plan from Vikram.');
+  S.t.sentAt=Date.now();flashT('Plan sent. Arjun sees it now.');notify('c','New plan from Vikram');S.c.scr='workout';render();return true}
+ if(v==='no'){const card=t.m.filter(x=>x.w==='card').pop();if(card&&!card.done){card.done='Not changed';tk("OK, his plan stays as it is.")}paint('t');return true}
  return false}
-function ttConfirm(from){const t=ttS();const card=t.m.filter(x=>x.w==='card').pop();if(card&&card.done)return;if(card)card.done='Plan changed';
- const sw=pl=>{if(!pl)return;const i=pl.D.indexOf(from);if(i>=0)pl.D[i]='F053';else pl.D.push('F053')};
+function ttConfirm(from,to){const t=ttS();const card=t.m.filter(x=>x.w==='card').pop();if(card&&card.done)return;if(card)card.done='Plan changed';to=to||'F053';
+ const sw=pl=>{if(!pl)return;const i=pl.D.indexOf(from);if(i>=0)pl.D[i]=to;else pl.D.push(to)};
  sw(S.plan);if(S.draft)sw(S.draft);S.eaten=S.eaten.filter(x=>x!==eatKey('D',from));
- t.m.push({w:'k',t:`Done. Arjun's dinner now has ${FOOD.F053[0]} in place of ${FOOD[from][0]}. He sees it as your change, under New plan from Vikram.`});
- S.t.sentAt=Date.now();flashT('Plan sent. Arjun sees it now.');notify('c','New plan from Vikram');render()}
-function ttCal(){const t=ttS();const card=t.m.filter(x=>x.w==='card').pop();if(card&&card.done)return;if(card)card.done='Plan changed';S.tgt=1600;
- t.m.push({w:'k',t:"Done. Arjun's daily calories are now 1,600. He sees it as your change, under New plan from Vikram. I'll check his weight again in a week."});
- S.t.sentAt=Date.now();flashT('Plan sent. Arjun sees it now.');notify('c','New plan from Vikram');S.c.scr='nutrition';render()}
+ t.m.push({w:'k',t:`Done. Arjun's dinner now has ${FOOD[to][0]} in place of ${FOOD[from][0]}. He sees it as your change, under New plan from Vikram.`});
+ S.t.sentAt=Date.now();flashT('Plan sent. Arjun sees it now.');notify('c','New plan from Vikram');S.c.scr='nutrition';S.c.open={D:true};render()}
 /* segNav: Overview / Plan / Trek */
 segNav=function(on){const it=(k,l,ic)=>`<b class="${on===k?'on':''}" data-a="t:seg:${k}">${ICON[ic](on===k?'#95D81A':'#A9A9A9')}${l}</b>`;
  return `<div class="nav">${it('ov','OVERVIEW','n_ov')}${it('plan','PLAN','n_plan')}${it('trek','TREK','n_trek')}</div>`};
@@ -2119,7 +2146,7 @@ act=function(a){const parts=a.split(':');const [p,k,v]=parts;
  if(p==='c'&&k==='rwn'){S.c.rw=S.c.rw+1>=RW.length?null:S.c.rw+1;paint('c');return}
  if(p==='c'&&k==='rwp'){S.c.rw=Math.max(0,S.c.rw-1);paint('c');return}
  if(p==='c'&&k==='rwx'){S.c.rw=null;paint('c');return}
- if(p==='t'&&k==='tt'){if(v==='ok'){ttConfirm(parts[3]);return}if(v==='okcal'){ttCal();return}if(ttAct(v))return}
+ if(p==='t'&&k==='tt'){if(v==='ok'){ttConfirm(parts[3],parts[4]);return}if(v==='rvc'){const c=ttS().m.find(x=>x.w==='rv');if(c&&!c.done)c.cal=+parts[3];paint('t');return}if(ttAct(v))return}
  _actK(a);
  if(p==='c'&&k==='scr'&&v==='trek'){const el=document.getElementById('tkc');if(el)el.scrollTop=el.scrollHeight}
 };
@@ -2128,11 +2155,13 @@ const _paintK=paint;
 paint=function(p){_paintK(p);if(p==='c'||p==='t'){const el=document.getElementById(p==='c'?'tkc':'tkt');if(el)el.scrollTop=el.scrollHeight}};
 /* guide steps */
 ST.ctrek={t:"Client's Trek opens first",ph:'c',go(){S.tgt=null;ensureLinked();S.ct=null;S.c.rw=null;S.c.scr='trek';S.t.scr='client';S.t.seg='ov'},li:['Arjun is now B2B Premium (live package and published plan). His first open of the day is <b>Trek</b>, full screen: "Good morning, Arjun. Welcome back."','The same <b>5 buttons</b> as every FitTrek Premium member: Log a meal, Log sleep, Log weight, Start your workout, Ask me anything.','Try <b>Log a meal</b>, Describe what you had, Confirm: breakfast is ticked on his Home and Vikram\'s Diet compliance moves. Or <b>Log sleep</b> or <b>Log weight</b>: Vikram\'s Overview updates.','After the first log: "Bravo, your day has started" with one next step. The buttons are gone for the day.']};
-ST.ttrek={t:'Trek for the trainer (new)',ph:'t',go(){S.tgt=null;ensureLinked();S.tt=null;S.draft=null;S.cEdit=null;S.t.scr='client';S.t.seg='trek';S.c.scr='nutrition';S.c.open={D:true}},li:['Vikram: open Arjun, tap <b>Trek</b> at the bottom. This Trek is Arjun\'s only: it knows his plan, logs and Rewinds. Each client has their own.','Trek opens with what changed since his last Rewind and one suggestion. Tap <b>Yes, lower his calories</b>, send, then <b>Confirm</b> on the card: Arjun\'s Nutrition shows 1,600 cal and "New plan from Vikram".','Tap <b>Remember: shoulder pain</b>, then send. Trek saves it to "Trek remembers about Arjun" and keeps it in mind for every change.','Tap <b>He skips his dinner</b>, send, Confirm: Aloo baingan becomes Dal tadka on Arjun\'s Dinner.','Each change is made from Vikram\'s side. Arjun never sees that Trek made it, same as Vikram only sees "Arjun changed his plan".','<b>How is his week going?</b> gives a quick read from his logs.']};
+ST.ttrek={t:'Trek inside each client (new)',ph:'t',go(){S.tgt=null;ensureLinked();exReset();S.ttRw=false;S.ttMem=[];S.tt=null;S.draft=null;S.cEdit=null;S.t.scr='client';S.t.seg='trek';S.c.scr='nutrition';S.c.open={D:true}},li:['Vikram: open Arjun, tap <b>Trek</b> at the bottom of his page. Not on Vikram\'s Home: each client has their own Trek, and Arjun\'s knows Arjun only.','Trek just says hi. No to-dos, no nudges.','<b>Note: shoulder pain</b>, send. Mid-session notes go to "Trek remembers about Arjun".','<b>Change his workout</b>, send: Trek uses the note and takes out Triceps Dip and Band Shoulder Press. Confirm: Arjun\'s Workout updates.','<b>He keeps skipping dinner</b>: Trek thinks it through with Vikram and gives two options from his logs. Pick one, Confirm: Arjun\'s Dinner updates.','<b>How is his week going?</b> answers from everything Arjun logs.','Arjun only sees "New plan from Vikram", same as any plan change. The two Treks never talk.']};
+ST.ttrw={t:'Trek reads his Rewind (new)',ph:'t',go(){S.tgt=null;ensureLinked();S.ttRw=true;S.tt=null;S.t.scr='client';S.t.seg='trek';S.c.scr='nutrition';S.c.open={B:true}},li:['Every 14 days, when Arjun\'s Progress Rewind comes in, his Trek reads it and opens with a card of suggested changes, like the one clients get.','<b>Edit</b>: pick 1,650, 1,600 or 1,550 cal, then <b>Done</b>.','<b>Confirm</b>: Arjun\'s Nutrition shows the new calories under "New plan from Vikram". <b>Discard</b>: nothing changes.']};
 ST.rw.go=function(){ensureLinked();S.t.scr='reports';S.t.rw=null;S.c.rw=null;S.ct=null;const c=ckS();c.btn=false;c.rw=true;c.m.push({w:'k',t:'Your new Progress Rewind is ready, Nov 3 to Nov 16. Tap Rewind at the top to watch it.'});S.c.scr='trek'};
 ST.rw.li=['Every 14 days Arjun gets a new <b>Progress Rewind</b> (B2B Premium, no paywall). Trek tells him; he taps <b>Rewind</b> at the top of Trek.','12 cards: intro, workouts done, week 1 vs week 2, total kg lifted, strength best, sessions vs plan, most logged food, weight, food and weight, his Rewind type, the big picture, and the poster.','Tap the right side for the next card, the left side to go back.','Vikram: Arjun\'s page, ⋮ menu, <b>Reports</b>, <b>Play the Rewind</b>: the same 12 cards. Full report has the in-depth analysis and Download PDF.'];
-ORDER.gym.splice(ORDER.gym.indexOf('opkg')+1,0,'ctrek');ORDER.gym.splice(ORDER.gym.indexOf('plan')+1,0,'ttrek');
-ORDER.solo.splice(ORDER.solo.indexOf('pkgs')+1,0,'ctrek');ORDER.solo.splice(ORDER.solo.indexOf('plan')+1,0,'ttrek');
+ORDER.gym.splice(ORDER.gym.indexOf('opkg')+1,0,'ctrek');ORDER.gym.splice(ORDER.gym.indexOf('plan')+1,0,'ttrek');ORDER.gym.splice(ORDER.gym.indexOf('rw')+1,0,'ttrw');
+ORDER.solo.splice(ORDER.solo.indexOf('pkgs')+1,0,'ctrek');ORDER.solo.splice(ORDER.solo.indexOf('plan')+1,0,'ttrek');ORDER.solo.splice(ORDER.solo.indexOf('rw')+1,0,'ttrw');
+Object.keys(ST).forEach(k=>{const g=ST[k].go;if(!g)return;ST[k].go=function(){const o=ORDER[MODE];if(o.indexOf(k)>=0&&o.indexOf(k)<o.indexOf('ttrek'))exReset();return g.apply(this,arguments)}});
 gk=ORDER.gym[0];setMode('gym');
 
 </script>
